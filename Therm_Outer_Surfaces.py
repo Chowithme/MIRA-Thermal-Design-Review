@@ -15,7 +15,6 @@ Run this file directly (python Therm_Outer_Surfaces.py) to execute the whole pip
 import warnings
 
 import numpy as np
-import matplotlib.pyplot as plt
 
 from surfaces import surfaces
 from Orbit_Therm_Env import design_loads
@@ -220,7 +219,7 @@ def solve_all_outer_surfaces(case: str, day=None, Nx: int = 14, Ny: int = 13, **
         loads     {outer_name: W}
     """
     loads = design_loads(case, day=day, **env_kwargs)
-    T_net = solve_spacecraft_network(surfaces, inner_surfaces, loads)
+    T_net = solve_spacecraft_network(surfaces, inner_surfaces, loads, case=case)
     coupling = back_side_coupling(surfaces, inner_surfaces, T_net)
 
     grids = {}
@@ -266,6 +265,8 @@ def plot_surface_temperature(
     Ny, Nx = T_grid.shape
     dx_cell = Lx / Nx
     dy_cell = Ly / Ny
+
+    import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     im = ax.imshow(

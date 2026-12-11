@@ -19,7 +19,6 @@ import math as m
 from functools import lru_cache
 
 import numpy as np
-import matplotlib.pyplot as plt
 
 from surfaces import surfaces
 
@@ -52,24 +51,15 @@ T2 = m.sqrt((4 * m.pi**2 * r2**3) / MeG)  # period of the final (GEO) orbit (s)
 Th = m.sqrt((4 * m.pi**2 * a**3) / MeG) / 2  # Hohmann transfer time (s)
 Period = T1, T2, Th
 
-R_umb = 6180 * 10**3  # R,E = r2*tan(.267deg)
+def eclipse_duration(beta_rad, radius=r2, period=T2):
+    """Seconds in cylindrical umbra for a circular orbit at beta in radians."""
+    if radius <= Re or period <= 0 or abs(beta_rad) > m.pi / 2:
+        raise ValueError("A circular orbit outside Earth and a physical beta are required.")
+    if abs(m.sin(beta_rad)) >= Re / radius:
+        return 0.0
+    ratio = m.sqrt(1.0 - (Re / radius)**2) / m.cos(beta_rad)
+    return period / m.pi * m.acos(min(1.0, ratio))
 
-# ---- eclipse-duration scratch calcs (kept as in the original, not used downstream)
-bta2 = []
-for i in gamma:
-    bta2.append(m.asin(m.sin(i) * m.sin(epsilon * deg2r) * m.cos(0)) * r2deg)
-Teclp21 = [
-    (2 * (R_umb**2 - (r2 * m.sin(i) ** 2)) ** 0.5) / (V2 * m.cos(beta))
-    if abs(r2 * m.sin(beta)) <= R_umb else None
-    for beta in bta2
-]  # Less dire
-Teclp22 = [
-    (T2 / m.pi) * m.acos(((r2**2 - ((6378 * 10**3) ** 2)) ** 0.5) / (r2 * m.cos(beta)))
-    if abs(r2 * m.sin(beta)) <= R_umb else None
-    for beta in bta2
-]
-btacr1 = 8.6998
-btacr2 = 20.066
 
 # =====================================================================
 # Environmental heat-load constants
@@ -157,6 +147,7 @@ _NORMALS = np.array([surfaces[n]["normal"] for n in SURFACE_NAMES], dtype=float)
 _AREAS = np.array([surfaces[n]["area"] for n in SURFACE_NAMES], dtype=float)
 _EPS = np.array([surfaces[n]["epsilon"] for n in SURFACE_NAMES], dtype=float)
 _IS_PANEL = np.array(["Solar panel" in n for n in SURFACE_NAMES])
+_IS_PANEL_BACK = np.array(["back side" in n for n in SURFACE_NAMES])
 _ALPHA_BOL = np.array([surfaces[n]["alpha"] for n in SURFACE_NAMES], dtype=float)
 # Surfaces without an 'alpha_eol' (e.g. solar panels) keep their BOL value at EOL.
 _ALPHA_EOL = np.array(
@@ -171,38 +162,35 @@ def _alpha(use_eol):
 # =====================================================================
 # Core physics: loads on every surface at one orbit position
 # =====================================================================
-def instantaneous_loads(th, sun_day, alpha, attitude_mode, sun_tracking_panels):
-    """
-    Absorbed heat (W) on every surface at orbit angle `th` (rad), as arrays
-    ordered like SURFACE_NAMES.  Returns (direct, albedo, earth_ir, sun_fraction).
-    Used by BOTH the single-orbit calc and the yearly scan, so they cannot drift apart.
-    """
+def orbit_geometry(th, sun_day, attitude_mode):
+    """Return body-frame Sun/Earth directions, shadow state and Lambert phase."""
     r_sc_eci = r2 * np.array([np.cos(th), np.sin(th), 0.0])
     sun_sc_eci = unit(Au * sun_day - r_sc_eci)
     earth_sc_eci = unit(-r_sc_eci)
-
     if attitude_mode == "nadir":
-        C = body_frame_nadir_pointing(r_sc_eci, th)
+        frame = body_frame_nadir_pointing(r_sc_eci, th)
+    elif attitude_mode == "sun_pointing":
+        frame = body_frame_sun_pointing(sun_sc_eci)
     else:
-        C = body_frame_sun_pointing(sun_sc_eci)
-
-    sun_body = C.T @ sun_sc_eci
-    earth_body = C.T @ earth_sc_eci
+        raise ValueError("attitude_mode must be 'nadir' or 'sun_pointing'")
     sun_fraction = sunlit_fraction_binary(r_sc_eci, sun_day)
+    phi = np.arccos(np.clip(np.dot(sun_day, unit(r_sc_eci)), -1.0, 1.0))
+    phase = max(0.0, (np.sin(phi) + (np.pi - phi) * np.cos(phi)) / np.pi)
+    return frame.T @ sun_sc_eci, frame.T @ earth_sc_eci, sun_fraction, phase
 
-    phase_angle = np.arccos(np.clip(np.dot(sun_day, unit(r_sc_eci)), -1.0, 1.0))
-    lambert_phase = max(
-        0.0, (np.sin(phase_angle) + (np.pi - phase_angle) * np.cos(phase_angle)) / np.pi
-    )
 
-    sun_inc = np.maximum(0.0, _NORMALS @ sun_body)
+def instantaneous_loads(th, sun_day, alpha, attitude_mode, sun_tracking_panels):
+    """Solar, albedo and Earth IR absorbed by the legacy surfaces, in watts."""
+    sun_body, earth_body, sun_fraction, phase = orbit_geometry(th, sun_day, attitude_mode)
+    normals = _NORMALS.copy()
     if sun_tracking_panels:
-        sun_inc[_IS_PANEL] = 1.0
-    earth_inc = np.maximum(0.0, _NORMALS @ earth_body)
-
-    direct = G_s * _AREAS * alpha * sun_inc * sun_fraction
-    albedo = G_s * a_alb * earth_geometry * lambert_phase * _AREAS * alpha * earth_inc
-    earth_ir = Eir * earth_geometry * _AREAS * _EPS * earth_inc
+        normals[_IS_PANEL] = sun_body
+        normals[_IS_PANEL_BACK] = -sun_body
+    solar = np.maximum(0.0, normals @ sun_body)
+    earth = np.maximum(0.0, normals @ earth_body)
+    direct = G_s * _AREAS * alpha * solar * sun_fraction
+    albedo = G_s * a_alb * earth_geometry * phase * _AREAS * alpha * earth * sun_fraction
+    earth_ir = Eir * earth_geometry * _AREAS * _EPS * earth
     return direct, albedo, earth_ir, sun_fraction
 
 
@@ -358,10 +346,7 @@ def print_orbit_summary():
     print(f"1/2 of Period 1 in hours: {Period[0]/3600}")
     print(f"Hohmann Transfer Period in hours: {Period[2]/3600}")
     print(f"1 period of final orbit in min: {Period[1]/60}")
-    print(bta2)
-    print(Teclp22)
-    print("-----------------------------")
-    print(4020 / 86400)
+    print(f"Equatorial cylindrical eclipse at zero beta: {eclipse_duration(0.0)/60:.2f} min")
 
 
 def print_peak_loads(orbit):
@@ -376,6 +361,8 @@ def print_peak_loads(orbit):
 
 
 def plot_orbit_loads(orbit, show=True):
+    import matplotlib.pyplot as plt
+
     res, t_hours = orbit["results"], orbit["t_hours"]
     plt.figure(figsize=(10, 5))
     for name in SURFACE_NAMES:
@@ -415,14 +402,20 @@ def print_year_extrema(extrema):
 
 
 if __name__ == "__main__":
-    print_orbit_summary()
-    orbit = compute_orbit_loads(DEFAULT_DAY, DEFAULT_ATTITUDE, False, DEFAULT_TRACKING)
-    print_peak_loads(orbit)
-    print_orbit_extrema(orbit)
-    print_year_extrema(scan_year(DEFAULT_ATTITUDE, False, DEFAULT_TRACKING))
+    import argparse
 
-    print("\nDesign loads handed to the thermal network (W):")
-    hot, cold = design_loads("hot"), design_loads("cold")
-    for name in SURFACE_NAMES:
-        print(f"  {name:45s} hot {hot[name]:8.2f} | cold {cold[name]:8.2f}")
-    plot_orbit_loads(orbit)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--day", type=float, default=DEFAULT_DAY)
+    parser.add_argument("--points", type=int, default=721)
+    parser.add_argument("--year", action="store_true", help="Also scan legacy per-face yearly envelopes.")
+    parser.add_argument("--plot", action="store_true", help="Open a Matplotlib plot.")
+    args = parser.parse_args()
+    if args.points < 2:
+        parser.error("--points must be at least 2")
+    print_orbit_summary()
+    orbit = compute_orbit_loads(day=args.day, n_points=args.points)
+    print_peak_loads(orbit)
+    if args.year:
+        print_year_extrema(scan_year())
+    if args.plot:
+        plot_orbit_loads(orbit)

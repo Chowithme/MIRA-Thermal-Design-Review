@@ -44,10 +44,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 import re
-import pyvista as pv
-import pyviewfactor as pvf
 
 import numpy as np
+
+from thermal_inputs import build_coupled_conductance_matrix, select_heat_load
 
 
 SIGMA = 5.670374419e-8
@@ -584,35 +584,6 @@ def build_view_factor_model_from_inner_matrix(
     )
 
 
-def _coupled_conductance_matrix(all_surfaces: dict[str, dict]) -> tuple[list[str], np.ndarray]:
-    names = list(all_surfaces)
-    index = {name: i for i, name in enumerate(names)}
-    conductance = np.zeros((len(names), len(names)), dtype=float)
-    seen_pairs: set[tuple[str, str]] = set()
-
-    def add_link(a: str, b: str, value: float) -> None:
-        if a not in index or b not in index or value <= 0.0:
-            return
-        i, j = index[a], index[b]
-        conductance[i, j] += value
-        conductance[j, i] += value
-
-    for name, props in all_surfaces.items():
-        for target, value in props.get("connections", {}).items():
-            pair = tuple(sorted((name, target)))
-            if pair not in seen_pairs:
-                add_link(name, target, float(value))
-                seen_pairs.add(pair)
-        mounted_to = props.get("mounted_to")
-        if mounted_to:
-            mounted_to = _resolve_mount_name(mounted_to, all_surfaces, all_surfaces)
-            pair = tuple(sorted((name, mounted_to)))
-            if pair not in seen_pairs and mounted_to in index:
-                add_link(name, mounted_to, float(props.get("hc", 0.0)) * float(props["area"]))
-                seen_pairs.add(pair)
-    return names, conductance
-
-
 def _fixed_temperature_radiosity(
     temperatures: np.ndarray,
     emissivities: np.ndarray,
@@ -653,7 +624,7 @@ def solve_steady_state_with_radiosity(
     loading a previously validated view-factor calculation.
     """
     all_surfaces = {**outer_surfaces, **inner_surfaces}
-    names, conductance = _coupled_conductance_matrix(all_surfaces)
+    names, conductance = build_coupled_conductance_matrix(all_surfaces)
     index = {name: i for i, name in enumerate(names)}
     n = len(names)
 
@@ -691,11 +662,7 @@ def solve_steady_state_with_radiosity(
         if name in outer_surfaces:
             if name not in results:
                 raise KeyError(f"Missing environmental results for outer surface '{name}'.")
-            heat_input[i] += float(
-                np.max(results[name]["net"])
-                if normalized_case == "hot"
-                else np.min(results[name]["net"])
-            )
+            heat_input[i] += select_heat_load(results[name], normalized_case)
         heat_input[i] += float(props.get("q_internal", 0.0))
 
     thermal_laplacian = np.diag(conductance.sum(axis=1)) - conductance
@@ -766,7 +733,10 @@ def solve_steady_state_with_radiosity(
 
     if last is None:
         raise RuntimeError("The radiosity iteration did not execute.")
-    radiosity, irradiation, radiative_loss, residual = last
+    radiosity, irradiation, _ = _fixed_temperature_radiosity(
+        temperatures, emissivities, vf_model.matrix, vf_model.space_closure, t_inf
+    )
+    radiative_loss = areas * (radiosity - irradiation)
     conductive_into = -thermal_laplacian @ temperatures
     surface_balance = heat_input + conductive_into - radiative_loss
 

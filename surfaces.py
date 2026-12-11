@@ -86,7 +86,7 @@ surfaces = {
     },
     "MLI +Y": {
         "normal": np.array([0.0, 1.0, 0.0]),
-        "edges": ["radiating", "radiating", "radiating", "radiating "],
+        "edges": ["radiating", "radiating", "radiating", "radiating"],
         "Lx": 1.27,
         "Ly": 0.508,
         "area": 0.508 * 1.27,
@@ -210,10 +210,10 @@ inner_surfaces = {
         "Lx": 0.25, "Ly": 0.25, "area": 0.25 * 0.25,
         "thickness": 0.025, "k": 0.20, "alpha": 0.90, "epsilon": 0.90,
         "hc": 50.0, "q_internal": 0.0,
-        "mounted_to": "Body +X Bare Aluminum (VDA)",
+        "mounted_to": "MLI +X",
         "connections": {
             "Reaction Wheel (+X)": 0.5,
-            "Body +X Bare Aluminum (VDA)": 0.5,
+            "MLI +X": 0.5,
         },
     },
     "Thermal Strap (RW to Honeycomb +Y)": {

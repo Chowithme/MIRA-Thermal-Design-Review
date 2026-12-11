@@ -11,43 +11,20 @@ import numpy as np
 
 from Radiative_Heat_Transfer import solve_steady_state_with_radiosity
 from surfaces import inner_surfaces  # compatibility export for older imports
+from thermal_inputs import build_coupled_conductance_matrix, select_heat_load
 
 
-def build_coupled_conductance_matrix(
-    all_surfaces: dict[str, dict],
-) -> tuple[list[str], np.ndarray]:
-    """Build a symmetric conductance matrix from explicit and mounted links."""
-    names = list(all_surfaces)
-    index = {name: i for i, name in enumerate(names)}
-    conductance = np.zeros((len(names), len(names)), dtype=float)
-    seen_pairs: set[tuple[str, str]] = set()
-
-    def add_link(a: str, b: str, value: float) -> None:
-        if a not in index or b not in index or value <= 0.0:
-            return
-        i, j = index[a], index[b]
-        conductance[i, j] += value
-        conductance[j, i] += value
-
-    for name, props in all_surfaces.items():
-        for target, value in props.get("connections", {}).items():
-            pair = tuple(sorted((name, target)))
-            if pair not in seen_pairs:
-                add_link(name, target, float(value))
-                seen_pairs.add(pair)
-
-        mounted_to = props.get("mounted_to")
-        if mounted_to:
-            pair = tuple(sorted((name, mounted_to)))
-            if pair not in seen_pairs and mounted_to in index:
-                add_link(
-                    name,
-                    mounted_to,
-                    float(props.get("hc", 0.0)) * float(props["area"]),
-                )
-                seen_pairs.add(pair)
-
-    return names, conductance
+def back_side_coupling(outer_surfaces, inner_surfaces, temperatures):
+    """Return total connected conductance and weighted host K for each outer node."""
+    names, links = build_coupled_conductance_matrix({**outer_surfaces, **inner_surfaces})
+    values = np.array([temperatures[name] for name in names])
+    result = {}
+    for index, name in enumerate(names):
+        if name in outer_surfaces:
+            row = links[index]
+            total = float(row.sum())
+            result[name] = (total, float(row @ values / total) if total else None)
+    return result
 
 
 def solve_spacecraft_network(
@@ -71,8 +48,7 @@ def solve_spacecraft_network(
         props = all_surfaces[name]
         if name in outer_surfaces:
             radiative_coeff[i] = float(props["epsilon"]) * float(props["area"]) * sigma
-            series = np.asarray(results[name]["net"], dtype=float)
-            heat_input[i] += float(series.max() if case == "hot" else series.min())
+            heat_input[i] += select_heat_load(results[name], case)
         heat_input[i] += float(props.get("q_internal", 0.0))
 
     laplacian = np.diag(conductance.sum(axis=1)) - conductance
@@ -87,6 +63,8 @@ def solve_spacecraft_network(
             temperatures = new_temperatures
             break
         temperatures = new_temperatures
+    else:
+        raise RuntimeError(f"Steady thermal network did not converge after {max_iter} iterations.")
 
     return dict(zip(names, temperatures))
 

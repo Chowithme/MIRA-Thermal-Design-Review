@@ -1,0 +1,889 @@
+{
+  "description": "MIRA v2 educational thermal screening input set. Values are workbook candidates or explicit engineering estimates, with provenance in README.",
+  "nodes": [
+    {
+      "id": "deck",
+      "label": "Central structural deck",
+      "capacitance_J_K": 19000
+    },
+    {
+      "id": "panel_n",
+      "label": "North equipment panel",
+      "capacitance_J_K": 5100
+    },
+    {
+      "id": "panel_s",
+      "label": "South equipment panel",
+      "capacitance_J_K": 5100
+    },
+    {
+      "id": "payload_bench",
+      "label": "Payload bench",
+      "capacitance_J_K": 4000
+    },
+    {
+      "id": "bulkhead",
+      "label": "Propulsion bulkhead",
+      "capacitance_J_K": 5200
+    },
+    {
+      "id": "rad_n",
+      "label": "North OSR patch",
+      "capacitance_J_K": 990
+    },
+    {
+      "id": "rad_s",
+      "label": "South OSR patch",
+      "capacitance_J_K": 990
+    },
+    {
+      "id": "mli_px",
+      "label": "MLI +X outer cover",
+      "capacitance_J_K": 520
+    },
+    {
+      "id": "mli_nx",
+      "label": "MLI −X outer cover",
+      "capacitance_J_K": 520
+    },
+    {
+      "id": "mli_py",
+      "label": "MLI +Y outer cover",
+      "capacitance_J_K": 240
+    },
+    {
+      "id": "mli_ny",
+      "label": "MLI −Y outer cover",
+      "capacitance_J_K": 240
+    },
+    {
+      "id": "mli_pz",
+      "label": "MLI +Z outer cover",
+      "capacitance_J_K": 300
+    },
+    {
+      "id": "mli_nz",
+      "label": "MLI −Z outer cover",
+      "capacitance_J_K": 300
+    },
+    {
+      "id": "computer",
+      "label": "RAD750 flight computer",
+      "capacitance_J_K": 900,
+      "operating_C": [
+        -55,
+        70
+      ],
+      "limit_basis": "Card-rail candidate"
+    },
+    {
+      "id": "recorder",
+      "label": "ECAM-DVR4 recorder",
+      "capacitance_J_K": 1150
+    },
+    {
+      "id": "radio",
+      "label": "L3Harris radio",
+      "capacitance_J_K": 1300
+    },
+    {
+      "id": "pcdu",
+      "label": "VPCDU-1 power unit",
+      "capacitance_J_K": 3400
+    },
+    {
+      "id": "imu",
+      "label": "LN-200S IMU",
+      "capacitance_J_K": 645,
+      "operating_C": [
+        -54,
+        71
+      ],
+      "limit_basis": "Workbook operating range"
+    },
+    {
+      "id": "wheel",
+      "label": "Reaction wheel",
+      "capacitance_J_K": 1150,
+      "operating_C": [
+        -40,
+        70
+      ],
+      "limit_basis": "RW-2 workbook proxy, one CAD instance"
+    },
+    {
+      "id": "battery",
+      "label": "Battery pack",
+      "capacitance_J_K": 3870,
+      "operating_C": [
+        0,
+        40
+      ],
+      "survival_C": [
+        -20,
+        60
+      ],
+      "limit_basis": "ABSL CM520 candidate, survival limit from cell-level evidence"
+    },
+    {
+      "id": "visible",
+      "label": "Visible camera",
+      "capacitance_J_K": 260
+    },
+    {
+      "id": "lwir",
+      "label": "LWIR camera",
+      "capacitance_J_K": 340
+    },
+    {
+      "id": "lidar",
+      "label": "Flash lidar",
+      "capacitance_J_K": 880
+    },
+    {
+      "id": "trackers",
+      "label": "Star tracker pair",
+      "capacitance_J_K": 960,
+      "operating_C": [
+        -20,
+        40
+      ],
+      "survival_C": [
+        -30,
+        70
+      ],
+      "limit_basis": "Auriga-SA workbook proxy, exact variant open"
+    },
+    {
+      "id": "sun_sensors",
+      "label": "Four Sun sensors",
+      "capacitance_J_K": 125,
+      "operating_C": [
+        -25,
+        70
+      ],
+      "limit_basis": "NFSS-411 workbook, group temperature"
+    },
+    {
+      "id": "earth_sensor",
+      "label": "IRES Earth sensor",
+      "capacitance_J_K": 2000
+    },
+    {
+      "id": "antenna",
+      "label": "X-band antenna",
+      "capacitance_J_K": 350
+    },
+    {
+      "id": "ethane",
+      "label": "Ethane tank and contents",
+      "capacitance_J_K": 14500
+    },
+    {
+      "id": "n2o",
+      "label": "N₂O tank and contents",
+      "capacitance_J_K": 9800
+    },
+    {
+      "id": "thrusters",
+      "label": "Eight thruster housings",
+      "capacitance_J_K": 4500
+    },
+    {
+      "id": "wing_1",
+      "label": "Solar wing 1",
+      "capacitance_J_K": 5000
+    },
+    {
+      "id": "wing_2",
+      "label": "Solar wing 2",
+      "capacitance_J_K": 5000
+    },
+    {
+      "id": "drives",
+      "label": "Two SADA drives",
+      "capacitance_J_K": 2380,
+      "operating_C": [
+        -30,
+        65
+      ],
+      "limit_basis": "Moog SADA workbook proxy"
+    },
+    {
+      "id": "release",
+      "label": "Two release devices",
+      "capacitance_J_K": 75,
+      "operating_C": [
+        -65,
+        80
+      ],
+      "limit_basis": "TiNi FC2 workbook proxy; actuation heat excluded"
+    }
+  ],
+  "conduction_W_K": [
+    [
+      "deck",
+      "panel_n",
+      2.5
+    ],
+    [
+      "deck",
+      "panel_s",
+      2.5
+    ],
+    [
+      "deck",
+      "payload_bench",
+      3
+    ],
+    [
+      "deck",
+      "bulkhead",
+      4
+    ],
+    [
+      "panel_n",
+      "rad_n",
+      5
+    ],
+    [
+      "panel_s",
+      "rad_s",
+      5
+    ],
+    [
+      "panel_n",
+      "bulkhead",
+      1
+    ],
+    [
+      "panel_s",
+      "payload_bench",
+      1
+    ],
+    [
+      "deck",
+      "mli_px",
+      0.06
+    ],
+    [
+      "deck",
+      "mli_nx",
+      0.06
+    ],
+    [
+      "panel_s",
+      "mli_py",
+      0.035
+    ],
+    [
+      "panel_n",
+      "mli_ny",
+      0.035
+    ],
+    [
+      "payload_bench",
+      "mli_pz",
+      0.045
+    ],
+    [
+      "bulkhead",
+      "mli_nz",
+      0.045
+    ],
+    [
+      "computer",
+      "panel_s",
+      2.7
+    ],
+    [
+      "recorder",
+      "panel_n",
+      3
+    ],
+    [
+      "radio",
+      "panel_n",
+      5.115
+    ],
+    [
+      "pcdu",
+      "panel_n",
+      4.2
+    ],
+    [
+      "imu",
+      "deck",
+      2.5
+    ],
+    [
+      "wheel",
+      "deck",
+      1.8
+    ],
+    [
+      "battery",
+      "deck",
+      0.15
+    ],
+    [
+      "visible",
+      "payload_bench",
+      0.26
+    ],
+    [
+      "lwir",
+      "payload_bench",
+      0.23
+    ],
+    [
+      "lidar",
+      "payload_bench",
+      0.9
+    ],
+    [
+      "trackers",
+      "payload_bench",
+      0.68
+    ],
+    [
+      "sun_sensors",
+      "panel_s",
+      0.6
+    ],
+    [
+      "earth_sensor",
+      "payload_bench",
+      1.4
+    ],
+    [
+      "antenna",
+      "panel_n",
+      0.3
+    ],
+    [
+      "ethane",
+      "bulkhead",
+      0.42
+    ],
+    [
+      "n2o",
+      "bulkhead",
+      0.32
+    ],
+    [
+      "thrusters",
+      "bulkhead",
+      1.8
+    ],
+    [
+      "wing_1",
+      "drives",
+      0.45
+    ],
+    [
+      "wing_2",
+      "drives",
+      0.45
+    ],
+    [
+      "drives",
+      "deck",
+      1.2
+    ],
+    [
+      "release",
+      "bulkhead",
+      0.55
+    ]
+  ],
+  "internal_radiation_effective_m2": [
+    [
+      "deck",
+      "mli_px",
+      0.04452
+    ],
+    [
+      "deck",
+      "mli_nx",
+      0.04452
+    ],
+    [
+      "panel_s",
+      "mli_py",
+      0.01335
+    ],
+    [
+      "panel_n",
+      "mli_ny",
+      0.01335
+    ],
+    [
+      "payload_bench",
+      "mli_pz",
+      0.01781
+    ],
+    [
+      "bulkhead",
+      "mli_nz",
+      0.01781
+    ],
+    [
+      "computer",
+      "deck",
+      0.017
+    ],
+    [
+      "recorder",
+      "deck",
+      0.025
+    ],
+    [
+      "radio",
+      "deck",
+      0.018
+    ],
+    [
+      "pcdu",
+      "deck",
+      0.032
+    ],
+    [
+      "imu",
+      "deck",
+      0.008
+    ],
+    [
+      "wheel",
+      "deck",
+      0.036
+    ],
+    [
+      "battery",
+      "deck",
+      0.01
+    ],
+    [
+      "payload_bench",
+      "deck",
+      0.055
+    ],
+    [
+      "bulkhead",
+      "deck",
+      0.065
+    ],
+    [
+      "visible",
+      "payload_bench",
+      0.009
+    ],
+    [
+      "lwir",
+      "payload_bench",
+      0.01
+    ],
+    [
+      "trackers",
+      "deck",
+      0.012
+    ],
+    [
+      "ethane",
+      "bulkhead",
+      0.027
+    ],
+    [
+      "n2o",
+      "bulkhead",
+      0.021
+    ]
+  ],
+  "faces": [
+    {
+      "node": "rad_n",
+      "area_m2": 0.2,
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "alpha_bol": 0.08,
+      "alpha_eol": 0.15,
+      "emissivity": 0.8
+    },
+    {
+      "node": "rad_s",
+      "area_m2": 0.2,
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "alpha_bol": 0.08,
+      "alpha_eol": 0.15,
+      "emissivity": 0.8
+    },
+    {
+      "node": "mli_px",
+      "area_m2": 1.483868,
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.38,
+      "alpha_eol": 0.45,
+      "emissivity": 0.67
+    },
+    {
+      "node": "mli_nx",
+      "area_m2": 1.483868,
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.38,
+      "alpha_eol": 0.45,
+      "emissivity": 0.67
+    },
+    {
+      "node": "mli_py",
+      "area_m2": 0.44516,
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "alpha_bol": 0.38,
+      "alpha_eol": 0.45,
+      "emissivity": 0.67
+    },
+    {
+      "node": "mli_ny",
+      "area_m2": 0.44516,
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "alpha_bol": 0.38,
+      "alpha_eol": 0.45,
+      "emissivity": 0.67
+    },
+    {
+      "node": "mli_pz",
+      "area_m2": 0.5935472,
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "alpha_bol": 0.38,
+      "alpha_eol": 0.45,
+      "emissivity": 0.67
+    },
+    {
+      "node": "mli_nz",
+      "area_m2": 0.5935472,
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "alpha_bol": 0.38,
+      "alpha_eol": 0.45,
+      "emissivity": 0.67
+    },
+    {
+      "node": "visible",
+      "area_m2": 0.009,
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "alpha_bol": 0.27,
+      "alpha_eol": 0.33,
+      "emissivity": 0.8
+    },
+    {
+      "node": "lwir",
+      "area_m2": 0.013,
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "alpha_bol": 0.27,
+      "alpha_eol": 0.33,
+      "emissivity": 0.8
+    },
+    {
+      "node": "lidar",
+      "area_m2": 0.021,
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "alpha_bol": 0.3,
+      "alpha_eol": 0.36,
+      "emissivity": 0.8
+    },
+    {
+      "node": "trackers",
+      "area_m2": 0.022,
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.28,
+      "alpha_eol": 0.35,
+      "emissivity": 0.8
+    },
+    {
+      "node": "sun_sensors",
+      "area_m2": 0.002,
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "alpha_bol": 0.32,
+      "alpha_eol": 0.37,
+      "emissivity": 0.8
+    },
+    {
+      "node": "sun_sensors",
+      "area_m2": 0.002,
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "alpha_bol": 0.32,
+      "alpha_eol": 0.37,
+      "emissivity": 0.8
+    },
+    {
+      "node": "earth_sensor",
+      "area_m2": 0.023,
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "alpha_bol": 0.28,
+      "alpha_eol": 0.35,
+      "emissivity": 0.8
+    },
+    {
+      "node": "antenna",
+      "area_m2": 0.042,
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.2,
+      "alpha_eol": 0.3,
+      "emissivity": 0.8
+    },
+    {
+      "node": "thrusters",
+      "area_m2": 0.072,
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "alpha_bol": 0.42,
+      "alpha_eol": 0.5,
+      "emissivity": 0.8
+    },
+    {
+      "node": "wing_1",
+      "area_m2": 1.7806416,
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.9,
+      "alpha_eol": 0.9,
+      "emissivity": 0.85,
+      "tracking": "front"
+    },
+    {
+      "node": "wing_1",
+      "area_m2": 1.7806416,
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.35,
+      "alpha_eol": 0.4,
+      "emissivity": 0.78,
+      "tracking": "back"
+    },
+    {
+      "node": "wing_2",
+      "area_m2": 1.7806416,
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.9,
+      "alpha_eol": 0.9,
+      "emissivity": 0.85,
+      "tracking": "front"
+    },
+    {
+      "node": "wing_2",
+      "area_m2": 1.7806416,
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "alpha_bol": 0.35,
+      "alpha_eol": 0.4,
+      "emissivity": 0.78,
+      "tracking": "back"
+    }
+  ],
+  "solar": {
+    "hot_W_m2": 1414,
+    "cold_W_m2": 1322,
+    "equinox_W_m2": 1367,
+    "earth_ir_W_m2": 237,
+    "albedo_coefficient": 0.3,
+    "pv_efficiency_bol": 0.28,
+    "pv_efficiency_eol": 0.23,
+    "space_K": 3
+  },
+  "heater": {
+    "node": "battery",
+    "on_C": 5,
+    "off_C": 7,
+    "rating_W": 10
+  },
+  "modes_W": {
+    "downlink": {
+      "computer": 11,
+      "recorder": 12,
+      "radio": 23,
+      "pcdu": 12,
+      "imu": 12,
+      "wheel": 5.3,
+      "battery": 3,
+      "trackers": 6.6,
+      "sun_sensors": 0.15,
+      "earth_sensor": 4,
+      "drives": 7.4,
+      "visible": 1.75,
+      "lwir": 6.5
+    },
+    "cold_operational": {
+      "computer": 11,
+      "radio": 6,
+      "pcdu": 8,
+      "imu": 12,
+      "wheel": 1.4,
+      "battery": 1,
+      "trackers": 6.6,
+      "sun_sensors": 0.06,
+      "earth_sensor": 4
+    },
+    "survival": {
+      "computer": 5,
+      "radio": 6,
+      "pcdu": 4,
+      "battery": 0.5,
+      "sun_sensors": 0.06
+    },
+    "peak_payload": {
+      "computer": 11,
+      "recorder": 12,
+      "radio": 6,
+      "pcdu": 12,
+      "imu": 12,
+      "wheel": 5.3,
+      "battery": 3,
+      "visible": 2.5,
+      "lwir": 8.75,
+      "lidar": 20,
+      "trackers": 6.6,
+      "sun_sensors": 0.15,
+      "earth_sensor": 4,
+      "drives": 7.4
+    }
+  },
+  "mode_exported_rf_W": {
+    "downlink": 2,
+    "cold_operational": 0,
+    "survival": 0,
+    "peak_payload": 0
+  },
+  "cases": [
+    {
+      "id": "hot_operational",
+      "mode": "downlink",
+      "day": 355,
+      "phase_deg": 45,
+      "solar_flux": "hot",
+      "end_of_life": true,
+      "shadow": false
+    },
+    {
+      "id": "cold_operational",
+      "mode": "cold_operational",
+      "day": 80,
+      "phase_deg": 180,
+      "solar_flux": "equinox",
+      "end_of_life": false,
+      "shadow": true
+    },
+    {
+      "id": "hot_survival",
+      "mode": "survival",
+      "day": 355,
+      "phase_deg": 45,
+      "solar_flux": "hot",
+      "end_of_life": true,
+      "shadow": false
+    },
+    {
+      "id": "cold_survival",
+      "mode": "survival",
+      "day": 80,
+      "phase_deg": 180,
+      "solar_flux": "equinox",
+      "end_of_life": false,
+      "shadow": true
+    },
+    {
+      "id": "peak_payload",
+      "mode": "peak_payload",
+      "day": 355,
+      "phase_deg": -50,
+      "solar_flux": "hot",
+      "end_of_life": true,
+      "shadow": false
+    }
+  ],
+  "eclipse": {
+    "day": 80,
+    "duration_s": 4320,
+    "recovery_s": 3600,
+    "dt_s": 15,
+    "pre_entry_phase_deg": 150,
+    "shadow_mode": "survival",
+    "sunlight_mode": "cold_operational"
+  }
+}
